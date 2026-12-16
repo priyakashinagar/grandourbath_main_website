@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Form, Input, Button, Radio, Empty, Modal, Spin, Tag, App, Checkbox } from 'antd'
-import { UserRound, MapPin, CreditCard, Lock, CheckCircle2, Wallet, Banknote } from 'lucide-react'
+import { UserRound, MapPin, CreditCard, Lock, CheckCircle2, Wallet } from 'lucide-react'
 import StoreHeading from '../components/shop/StoreHeading'
 import ProductImage from '../components/shop/ProductImage'
 import OrderSummary, { CouponBox } from '../components/shop/OrderSummary'
@@ -27,10 +27,6 @@ function Step({ n, icon: Icon, title, done, children, extra }) {
   )
 }
 
-const allPayOptions = [
-  { value: 'razorpay', title: 'Pay online with Razorpay', text: 'UPI, debit card, credit card, net banking and wallets', icon: CreditCard, tags: ['UPI', 'Cards', 'Net Banking', 'Wallets'] },
-  { value: 'cod', title: 'Cash on delivery', text: 'Pay in cash or UPI when the order arrives', icon: Banknote },
-]
 const PIN = /^[1-9][0-9]{5}$/
 
 export default function Checkout() {
@@ -38,16 +34,12 @@ export default function Checkout() {
   const [form] = Form.useForm()
   const { message } = App.useApp()
   const { cartRows, coupon, clearCart, user, orders, addOrder, pincode, setPincode } = useShop()
-  const [payment, setPayment] = useState('razorpay')
   const [placing, setPlacing] = useState(false)
   const [pinInfo, setPinInfo] = useState(pincode)
   // Delivery charges depend on the address pincode (road distance from our warehouse), so they follow the field
   const pinValue = Form.useWatch('pincode', form)
   const pinForFreight = pinInfo && pinInfo.pincode === pinValue ? pinInfo : null
   const s = summarize(cartRows, coupon, pinForFreight)
-  // Cash on delivery is off unless the admin turns it on
-  const payOptions = allPayOptions.filter((o) => o.value !== 'cod' || delivery.codEnabled)
-  const codAllowed = delivery.codEnabled && s.total <= delivery.codLimit
   useEffect(() => {
     if (!PIN.test(pinValue || '') || (pinInfo?.pincode === pinValue && pinInfo.units)) return
     let live = true
@@ -131,7 +123,7 @@ export default function Checkout() {
       address: { line1: v.line1, landmark: v.landmark || undefined, city: v.city, state: v.state, pincode: v.pincode, gstin: v.gstin || undefined },
       items: cartRows.map(({ product: p, qty }) => ({ id: p.id, qty })),
       coupon: s.couponOff ? coupon : '',
-      payment: codAllowed ? payment : 'razorpay',
+      payment: 'razorpay', // online payment only
     })
     if (!res.ok) {
       setPlacing(false)
@@ -236,22 +228,13 @@ export default function Checkout() {
             </Step>
 
             <Step n={3} icon={Wallet} title="Payment method" extra={<span className="flex items-center gap-1 text-xs font-semibold text-new"><Lock size={13} /> Secure</span>}>
-              <Radio.Group value={codAllowed ? payment : 'razorpay'} onChange={(e) => setPayment(e.target.value)} className="!grid w-full gap-3">
-                {payOptions.map((o) => {
-                  const disabled = o.value === 'cod' && !codAllowed
-                  return (
-                    <Radio key={o.value} value={o.value} disabled={disabled} className={`!m-0 w-full rounded-lg !p-4 ring-1 ${payment === o.value && !disabled ? 'ring-primary bg-primary-50' : 'ring-line'}`}>
-                      <span className="flex items-center gap-2 font-bold text-heading"><o.icon size={18} /> {o.title}</span>
-                      <span className="block text-xs">{disabled ? `Not available for orders above ${inr(delivery.codLimit)}` : o.text}</span>
-                      {o.tags && (
-                        <span className="mt-2 flex flex-wrap gap-1">
-                          {o.tags.map((t) => <Tag key={t} className="!m-0 !text-[11px] !font-bold">{t}</Tag>)}
-                        </span>
-                      )}
-                    </Radio>
-                  )
-                })}
-              </Radio.Group>
+              <div className="rounded-lg bg-primary-50 p-4 ring-1 ring-primary">
+                <p className="flex items-center gap-2 font-bold text-heading"><CreditCard size={18} /> Pay online with Razorpay</p>
+                <p className="text-xs">UPI, debit card, credit card, net banking and wallets</p>
+                <span className="mt-2 flex flex-wrap gap-1">
+                  {['UPI', 'Cards', 'Net Banking', 'Wallets'].map((t) => <Tag key={t} className="!m-0 !text-[11px] !font-bold">{t}</Tag>)}
+                </span>
+              </div>
               {delivery.paymentMode === 'test' && (
                 <p className="mt-3 rounded-lg bg-[#FFF7E6] px-3 py-2 text-xs text-heading ring-1 ring-[#FFE1A8]">
                   <b>Razorpay test mode:</b> no real money is charged. Use Razorpay's test cards or test UPI ID from the Razorpay docs (Test Card Details).
@@ -284,7 +267,7 @@ export default function Checkout() {
             </div>
             <OrderSummary s={s}>
               <Button type="primary" size="large" block htmlType="submit" loading={placing} disabled={s.freightPending} className="!mt-4" icon={<Lock size={16} />}>
-                {s.freightPending ? 'Enter delivery pincode' : payment === 'cod' && codAllowed ? 'Place order' : `Pay ${inr(s.total)} and place order`}
+                {s.freightPending ? 'Enter delivery pincode' : `Pay ${inr(s.total)} and place order`}
               </Button>
               <p className="mt-2 text-center text-xs">By placing the order you agree to our <Link to="/policy/terms" className="font-bold text-primary-dark">Terms</Link> and <Link to="/policy/return-refund" className="font-bold text-primary-dark">Return policy</Link></p>
             </OrderSummary>
@@ -295,7 +278,7 @@ export default function Checkout() {
       <Modal open={placing} footer={null} closable={false} centered width={360}>
         <div className="py-6 text-center">
           <Spin size="large" />
-          <p className="mt-4 font-bold text-heading">{payment === 'cod' && codAllowed ? 'Placing your order...' : 'Processing payment...'}</p>
+          <p className="mt-4 font-bold text-heading">Processing payment...</p>
           <p className="text-sm">Please do not close or refresh this page</p>
         </div>
       </Modal>

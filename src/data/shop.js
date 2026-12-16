@@ -3,7 +3,7 @@
 // GET /api/storefront. There is no built-in product data; only delivery defaults and UI text live here.
 
 // Freight: for every freightKmUnit km of road distance (or part of it), the higher of freightPct % of the order or ₹freightPerUnit
-export const delivery = { codEnabled: false, codLimit: 50000, freightKmUnit: 100, freightPct: 2, freightPerUnit: 50, gstRate: 18, returnDays: 7, announcement: '', paymentMode: 'mock' }
+export const delivery = { freightKmUnit: 100, freightPct: 2, freightPerUnit: 50, gstRate: 18, returnDays: 7, announcement: '', paymentMode: 'mock' }
 
 // Top-level groups shown in the navigation, each with its sub-categories (from the admin / ERP categories)
 export const groups = []
@@ -147,8 +147,6 @@ export function setStoreContent({ categories, brands: brandList, banners, settin
   fill(combos, comboList)
   if (settings) {
     Object.assign(delivery, {
-      codEnabled: Boolean(settings.codEnabled),
-      codLimit: settings.codLimit ?? delivery.codLimit,
       freightKmUnit: settings.freightKmUnit ?? delivery.freightKmUnit,
       freightPct: settings.freightPct ?? delivery.freightPct,
       freightPerUnit: settings.freightPerUnit ?? delivery.freightPerUnit,

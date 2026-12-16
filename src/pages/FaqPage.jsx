@@ -22,7 +22,6 @@ const builtIn = [
     items: [
       { q: 'Which payment methods do you accept?', a: 'We accept UPI, debit cards, credit cards, net banking and wallets through Razorpay.' },
       { q: 'Is online payment safe?', a: 'Yes. Payments are processed by Razorpay on a secure, PCI DSS compliant gateway. We never store your card details.' },
-      { q: 'Is cash on delivery available?', a: 'No. All orders are paid online through Razorpay (UPI, cards, net banking or wallets) when you place them.' },
       { q: 'Will I get a GST invoice?', a: 'Yes. Every order includes a GST invoice. Enter your GSTIN at checkout to claim input tax credit.' },
     ],
   },

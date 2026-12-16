@@ -10,7 +10,6 @@ export function fillText(text) {
     legal: company.legal,
     phone: company.phone,
     email: company.email,
-    codLimit: money(delivery.codLimit),
     freightKmUnit: delivery.freightKmUnit,
     freightPct: delivery.freightPct,
     freightPerUnit: money(delivery.freightPerUnit),

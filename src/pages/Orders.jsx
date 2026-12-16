@@ -66,7 +66,7 @@ export default function Orders() {
                     <OrderItems order={o} />
                     <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4 text-sm">
                       <p>
-                        Payment: <b className="text-heading">{o.payment === 'cod' ? 'Cash on delivery' : o.paymentStatus === 'paid' ? 'Razorpay (paid)' : 'Razorpay (pending)'}</b> · Deliver to {o.address.city} {o.address.pincode}
+                        Payment: <b className="text-heading">{o.paymentStatus === 'paid' ? 'Razorpay (paid)' : 'Razorpay (pending)'}</b> · Deliver to {o.address.city} {o.address.pincode}
                       </p>
                       <div className="flex gap-2">
                         <Link to={`/order-success/${o.id}`}><Button size="small">Details</Button></Link>

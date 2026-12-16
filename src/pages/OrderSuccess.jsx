@@ -56,7 +56,7 @@ export default function OrderSuccess() {
               title={`Thank you, ${order.customer.name.split(' ')[0]}! Your order is placed.`}
               subTitle={
                 <>
-                  Order ID <b className="text-heading">{order.id}</b> · {order.payment === 'cod' ? 'Cash on delivery' : order.paymentStatus === 'paid' ? 'Paid online via Razorpay' : 'Payment pending'}. Save this order ID to track your order.
+                  Order ID <b className="text-heading">{order.id}</b> · {order.paymentStatus === 'paid' ? 'Paid online via Razorpay' : 'Payment pending'}. Save this order ID to track your order.
                 </>
               }
             />
