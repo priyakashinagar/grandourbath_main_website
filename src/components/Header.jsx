@@ -6,18 +6,23 @@ import Logo from './Logo'
 import SearchBox from './shop/SearchBox'
 import FilterDrawer from './shop/FilterDrawer'
 import ProductImage from './shop/ProductImage'
-import { groups, products, delivery } from '../data/shop'
+import { groups, products, delivery, coupons } from '../data/shop'
 import { company } from '../data/content'
 import { useQuote } from './quoteContext'
 import { useShop } from '../store/shopContext'
 import { inr, summarize } from '../utils/pricing'
 
-// The first line can be changed from the admin panel (store settings > announcement)
+// Top bar: the admin's announcement (store settings) and the first active coupon from the admin panel.
+// The ticker animation shows exactly three lines, so general store lines fill any gap.
 const announcements = [
-  delivery.announcement || 'Festive Sale is live: up to 40% off on bathroom products',
+  delivery.announcement,
+  coupons[0] && `Use code ${coupons[0].code}: ${coupons[0].text}`,
   'Secure online payment · GST invoice with every order',
-  'Use code WELCOME10 for 10% off on your first order',
+  '100% genuine brands with manufacturer warranty',
+  'Delivery across India from our Ghaziabad warehouse',
 ]
+  .filter(Boolean)
+  .slice(0, 3)
 
 const topProducts = (group) => products.filter((p) => p.group === group).sort((a, b) => b.sold - a.sold).slice(0, 3)
 

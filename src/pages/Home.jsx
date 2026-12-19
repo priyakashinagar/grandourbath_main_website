@@ -58,7 +58,7 @@ function HeroBanners() {
         )}
 
         {sideBanners.length > 0 && (
-        <div className={`grid grid-cols-2 gap-3 md:gap-4 ${heroSlides.length ? 'lg:grid-cols-1' : ''}`}>
+        <div className={`grid gap-3 md:gap-4 ${sideBanners.length > 1 ? 'grid-cols-2' : 'grid-cols-1'} ${heroSlides.length ? 'lg:grid-cols-1' : ''}`}>
           {sideBanners.map((b) => (
             <Link key={b.title} to={b.to} className={`group relative flex h-[150px] overflow-hidden rounded-2xl bg-gradient-to-br sm:h-[180px] lg:h-auto ${b.bg}`}>
               <div className="relative z-10 flex max-w-[62%] flex-col justify-center p-4 sm:p-6">
