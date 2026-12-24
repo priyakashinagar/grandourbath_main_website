@@ -3,7 +3,7 @@
 
 // VITE_API_URL overrides the address. Development uses the Vite proxy (/api -> localhost:5000), production builds
 // call the deployed backend.
-const LIVE_API = 'https://eshop-grandeurbath-backend-6sg3.vercel.app'
+const LIVE_API = 'https://eshop.grandeurbath.com'
 const API_URL = import.meta.env.VITE_API_URL || (import.meta.env.PROD ? LIVE_API : '')
 const BASE = API_URL.replace(/\/$/, '') + '/api'
 const TOKEN_KEY = 'gb-token'
