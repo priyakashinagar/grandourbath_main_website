@@ -1,220 +1,90 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Button, Segmented, App } from 'antd'
-import { Swiper, SwiperSlide } from 'swiper/react'
-import { Autoplay, Pagination } from 'swiper/modules'
-import { ArrowRight, Clock, Zap, Gift } from 'lucide-react'
-import SectionHead from '../components/shop/SectionHead'
-import ProductRail from '../components/shop/ProductRail'
-import usePageTitle from '../utils/usePageTitle'
-import ProductImage, { ProductArt } from '../components/shop/ProductImage'
-import ProductCard from '../components/ProductCard'
-import WhyUs from '../sections/WhyUs'
-import Testimonials from '../sections/Testimonials'
-import CtaBanner from '../sections/CtaBanner'
-import { photo } from '../data/content'
-import { groups, subcategories, products, heroSlides, sideBanners, brands, combos, findProduct } from '../data/shop'
-import { useShop } from '../store/shopContext'
-import { inr } from '../utils/pricing'
+import Reveal from '../components/Reveal'
+import Button from '../components/Button'
+import Seo from '../components/Seo'
+import CountUp from '../components/CountUp'
+import HeroSlider from '../components/HeroSlider'
+import { FeatureBar, ProductTiles } from '../components/HomeBlocks'
+import { ArrowRight, WhatsApp } from '../components/Icons'
+import { contact, gallery, partners, testimonials, whatsappLink } from '../data/site'
+import { useStore } from '../store/StoreContext'
 
-// Ties (e.g. new real products with no sales yet) go to products that have a photo and stock
-const showcase = (a, b) => (b.img ? 1 : 0) - (a.img ? 1 : 0) || (b.stock > 0 ? 1 : 0) - (a.stock > 0 ? 1 : 0)
-const bestSellers = [...products].sort((a, b) => b.sold - a.sold || showcase(a, b)).slice(0, 10)
-const newArrivals = [...products].sort((a, b) => b.added.localeCompare(a.added) || showcase(a, b)).slice(0, 10)
-const mostPopular = [...products].sort((a, b) => b.rating * b.reviews - a.rating * a.reviews || showcase(a, b)).slice(0, 10)
-const bigDeals = [...products].filter((p) => p.stock > 0 && p.off > 0).sort((a, b) => b.off - a.off)
+const goldText = 'bg-gradient-to-r from-[#a87a2e] via-[#c9973f] to-[#8f6a38] bg-clip-text text-transparent'
 
-function HeroBanners() {
-  if (!heroSlides.length && !sideBanners.length) return null
+/** One consistent heading for every section: label, title, one-line explanation. */
+function SectionHead({ eyebrow, title, gold, sub, light = false, center = true, action }) {
   return (
-    <section className="container-x pt-4 md:pt-6">
-      <div className={`grid gap-3 md:gap-4 ${heroSlides.length && sideBanners.length ? 'lg:grid-cols-[2fr_1fr]' : ''}`}>
-        {heroSlides.length > 0 && (
-        <Swiper
-          className="store-slider w-full min-w-0 overflow-hidden rounded-2xl"
-          modules={[Autoplay, Pagination]}
-          loop
-          speed={700}
-          autoplay={{ delay: 5000, disableOnInteraction: false, pauseOnMouseEnter: true }}
-          pagination={{ clickable: true }}
-        >
-          {heroSlides.map((s, i) => (
-            <SwiperSlide key={s.title}>
-              <Link to={s.cta.to} className="group relative block h-[240px] sm:h-[320px] lg:h-[420px]">
-                <img src={photo(s.img, 1400)} alt="" loading={i === 0 ? 'eager' : 'lazy'} className="absolute inset-0 h-full w-full object-cover transition-transform duration-[2s] group-hover:scale-105" />
-                <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/40 to-transparent" />
-                <div className="relative flex h-full max-w-lg flex-col justify-center px-6 sm:px-10">
-                  <span className="w-fit rounded gold-grad px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white">{s.tag}</span>
-                  <h1 className="mt-3 text-[24px] font-extrabold leading-[1.15] !text-white sm:text-[34px] lg:text-[42px]">{s.title}</h1>
-                  <p className="mt-2 hidden text-[15px] text-white/85 sm:block">{s.text}</p>
-                  <span className="mt-4 inline-flex w-fit items-center gap-2 rounded-lg gold-grad px-5 py-2.5 text-sm font-bold text-white shadow-lg transition group-hover:brightness-110">
-                    {s.cta.label} <ArrowRight size={16} />
-                  </span>
-                </div>
-              </Link>
-            </SwiperSlide>
-          ))}
-        </Swiper>
-        )}
+    <Reveal className={`flex flex-col gap-5 ${center ? 'items-center text-center' : 'md:flex-row md:items-end md:justify-between'}`}>
+      <div className={center ? 'max-w-2xl' : 'max-w-xl'}>
+        <p className={`text-xs font-semibold uppercase tracking-[0.28em] ${light ? 'text-gold-light' : 'text-gold-deep'}`}>{eyebrow}</p>
+        <h2 className={`mt-3 text-3xl font-semibold leading-tight sm:text-4xl lg:text-[2.75rem] ${light ? 'text-ivory' : 'text-espresso'}`}>
+          {title} {gold && <span className={light ? 'text-gold-light' : goldText}>{gold}</span>}
+        </h2>
+        {sub && <p className={`mt-3 text-base leading-relaxed ${light ? 'text-ivory/65' : 'text-muted'}`}>{sub}</p>}
+      </div>
+      {action}
+    </Reveal>
+  )
+}
 
-        {sideBanners.length > 0 && (
-        <div className={`grid gap-3 md:gap-4 ${sideBanners.length > 1 ? 'grid-cols-2' : 'grid-cols-1'} ${heroSlides.length ? 'lg:grid-cols-1' : ''}`}>
-          {sideBanners.map((b) => (
-            <Link key={b.title} to={b.to} className={`group relative flex h-[150px] overflow-hidden rounded-2xl bg-gradient-to-br sm:h-[180px] lg:h-auto ${b.bg}`}>
-              <div className="relative z-10 flex max-w-[62%] flex-col justify-center p-4 sm:p-6">
-                <p className="text-[17px] font-extrabold leading-tight text-heading sm:text-2xl">{b.title}</p>
-                <p className="mt-1 text-xs font-semibold text-heading/70 sm:text-sm">{b.text}</p>
-                <span className="mt-3 inline-flex items-center gap-1 text-[13px] font-bold text-primary-dark group-hover:gap-2 transition-all">
-                  Shop now <ArrowRight size={15} />
+/* ---------- 1. About + numbers ---------- */
+const reasons = [
+  ['International brands', 'Duravit, Kohler, Roca, Brizo, Delta, Viega and more.'],
+  ['Real rooms in our showroom', 'See and touch every finish before you decide.'],
+  ['Installation support', 'Our trained team helps fit everything correctly.'],
+  ['After-sales service', 'Spare parts, warranty help and service later on.'],
+]
+const numbers = [
+  ['2005', 'Serving since'],
+  ['13+', 'International brands'],
+  ['6', 'Product categories'],
+  ['7', 'Days a week open'],
+]
+
+function About() {
+  return (
+    <section className="bg-ivory py-16 sm:py-20">
+      <div className="container-luxe grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
+        <Reveal className="relative pb-8 pr-8 sm:pb-10 sm:pr-10">
+          <img src="/images/gallery/gallery-05.jpeg" alt="Inside the Grandeur Bath showroom in Sahibabad" loading="lazy" className="aspect-[4/3.2] w-full rounded-[28px] object-cover shadow-[0_30px_60px_-34px_rgba(60,40,20,0.55)]" />
+          <img src="/images/about/about-big-01.png" alt="" loading="lazy" className="absolute bottom-0 right-0 aspect-square w-[42%] rounded-3xl border-[6px] border-ivory object-cover shadow-xl" />
+        </Reveal>
+        <div>
+          <SectionHead
+            center={false}
+            eyebrow="About Grandeur Bath"
+            title="Your one-stop luxury bathroom store in"
+            gold="Ghaziabad"
+            sub="Since 2005 we have helped homes, hotels and offices across Delhi NCR choose the right basins, faucets, showers and fittings — and get them installed properly."
+          />
+          <ul className="mt-8 grid gap-4 sm:grid-cols-2">
+            {reasons.map(([t, d], i) => (
+              <Reveal as="li" key={t} delay={i * 70} className="flex gap-3 rounded-2xl bg-white p-4 ring-1 ring-black/5">
+                <span className="btn-gold mt-0.5 grid size-7 shrink-0 place-items-center rounded-full">
+                  <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden><path d="m5 12 5 5L20 7" /></svg>
                 </span>
-              </div>
-              <div className="absolute bottom-0 right-0 top-0 w-[42%]">
-                {b.art ? (
-                  <ProductArt kind={b.art.kind} color={b.art.color} className="h-full w-full transition-transform duration-500 group-hover:scale-105" />
-                ) : (
-                  <img src={photo(b.img, 500)} alt="" className="h-full w-full rounded-l-[40px] object-cover transition-transform duration-500 group-hover:scale-105" />
-                )}
-              </div>
-            </Link>
-          ))}
-        </div>
-        )}
-      </div>
-    </section>
-  )
-}
-
-function CategoryStrip() {
-  if (!subcategories.length) return null
-  return (
-    <section className="container-x pt-8">
-      <div className="no-scrollbar -mx-4 flex gap-4 overflow-x-auto px-4 pb-1 md:mx-0 md:grid md:grid-cols-6 md:px-0 xl:grid-cols-9">
-        {subcategories.slice(0, 18).map((s) => (
-          <Link key={s.key} to={`/products?cat=${s.key}`} className="group flex w-[84px] shrink-0 flex-col items-center text-center md:w-auto">
-            <ProductImage p={s} width={240} className="aspect-square w-full max-w-[96px] rounded-full ring-1 ring-line transition-shadow group-hover:ring-2 group-hover:ring-primary" imgClassName="transition-transform duration-500 group-hover:scale-110" />
-            <span className="mt-2 text-[12px] font-semibold leading-snug text-heading group-hover:text-primary-dark md:text-[13px]">{s.label}</span>
-          </Link>
-        ))}
-      </div>
-    </section>
-  )
-}
-
-function ShopByCategory() {
-  if (!groups.length) return null
-  return (
-    <section className="container-x pt-12">
-      <SectionHead title="Shop by Category" text="Faucets, showers, sanitaryware and fittings from top brands" to="/products" />
-      <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
-        {groups.slice(0, 8).map((g) => (
-          <div key={g.key} className="group overflow-hidden rounded-2xl border border-line bg-white transition-shadow hover:shadow-[0_18px_40px_-22px_rgba(0,0,0,.3)]">
-            <Link to={`/products?group=${g.key}`} className="relative block">
-              <ProductImage p={g} width={600} className="aspect-[4/3]" imgClassName="transition-transform duration-700 group-hover:scale-105" />
-              <span className="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-[11px] font-bold text-heading shadow">
-                {products.filter((p) => p.group === g.key).length} products
-              </span>
-            </Link>
-            <div className="p-4">
-              <Link to={`/products?group=${g.key}`} className="text-base font-bold text-heading hover:text-primary-dark md:text-lg">{g.label}</Link>
-              <ul className="m-0 mt-2 hidden list-none flex-wrap gap-1.5 p-0 sm:flex">
-                {g.subs.slice(0, 4).map((s) => (
-                  <li key={s.key}>
-                    <Link to={`/products?cat=${s.key}`} className="block rounded-full bg-light px-2.5 py-1 text-xs font-semibold text-heading hover:bg-primary-50 hover:text-primary-dark">{s.label}</Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
+                <span>
+                  <span className="block font-semibold text-espresso">{t}</span>
+                  <span className="text-sm text-muted">{d}</span>
+                </span>
+              </Reveal>
+            ))}
+          </ul>
+          <div className="mt-8 flex flex-wrap gap-4">
+            <Button to="/about" variant="gold">Know More</Button>
+            <Button to="/contact" variant="outline" arrow={false}>Contact Us</Button>
           </div>
-        ))}
+        </div>
       </div>
-    </section>
-  )
-}
 
-const tabs = { best: bestSellers, new: newArrivals, popular: mostPopular }
-
-function Trending() {
-  const [tab, setTab] = useState('best')
-  return (
-    <section className="container-x pt-12">
-      <SectionHead title="Trending Products" text="What customers are buying right now" to={tab === 'new' ? '/new-arrivals' : '/products?sort=popular'}>
-        <Segmented
-          value={tab}
-          onChange={setTab}
-          options={[
-            { value: 'best', label: 'Best Sellers' },
-            { value: 'new', label: 'New Arrivals' },
-            { value: 'popular', label: 'Most Popular' },
-          ]}
-        />
-      </SectionHead>
-      <ProductRail key={tab} list={tabs[tab]} />
-    </section>
-  )
-}
-
-const pad = (n) => String(n).padStart(2, '0')
-
-function useCountdown() {
-  const left = () => {
-    const end = new Date()
-    end.setHours(24, 0, 0, 0)
-    return Math.max(0, end - Date.now())
-  }
-  const [ms, setMs] = useState(left)
-  useEffect(() => {
-    const t = setInterval(() => setMs(left()), 1000)
-    return () => clearInterval(t)
-  }, [])
-  const s = Math.floor(ms / 1000)
-  return [Math.floor(s / 3600), Math.floor((s % 3600) / 60), s % 60]
-}
-
-function DealOfTheDay() {
-  const deal = bigDeals[0]
-  const [h, m, s] = useCountdown()
-  const { addToCart } = useShop()
-  return (
-    <div className="flex h-full flex-col rounded-2xl bg-gradient-to-br from-[#FFF1E8] to-[#FFE0CC] p-5">
-      <div className="flex items-center justify-between">
-        <p className="flex items-center gap-1.5 text-sm font-extrabold uppercase tracking-wider text-accent"><Zap size={16} fill="currentColor" /> Deal of the day</p>
-        <span className="rounded bg-sale px-2 py-0.5 text-xs font-bold text-white">-{deal.off}%</span>
-      </div>
-      <Link to={`/product/${deal.id}`} className="mt-3 block">
-        <ProductImage p={deal} width={500} className="aspect-[4/3] rounded-xl bg-white" />
-      </Link>
-      <Link to={`/product/${deal.id}`} className="mt-3 line-clamp-2 font-bold text-heading hover:text-primary-dark">{deal.name}</Link>
-      <p className="mt-1">
-        <span className="text-xl font-extrabold text-heading">{inr(deal.price)}</span> <s className="text-sm text-muted">{inr(deal.mrp)}</s>
-      </p>
-      <div className="mt-3 flex items-center gap-2" aria-label="Offer ends in">
-        <Clock size={16} className="text-accent" />
-        {[['h', h], ['m', m], ['s', s]].map(([k, v]) => (
-          <span key={k} className="rounded-lg bg-white px-2 py-1 text-center text-sm font-extrabold tabular-nums text-heading shadow-sm">
-            {pad(v)}<span className="text-[10px] font-bold text-body">{k}</span>
-          </span>
-        ))}
-        <span className="text-xs font-semibold">left</span>
-      </div>
-      <div className="mt-auto pt-4">
-        <Button type="primary" size="large" block onClick={() => addToCart(deal.id)}>
-          Grab this deal
-        </Button>
-      </div>
-    </div>
-  )
-}
-
-function SpecialOffers() {
-  if (!bigDeals.length) return null
-  return (
-    <section className="container-x pt-12">
-      <SectionHead title="Special Offers" text="Discounted products and limited-time deals" to="/offers" />
-      <div className="grid gap-4 lg:grid-cols-[320px_1fr]">
-        <DealOfTheDay />
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
-          {bigDeals.slice(1, 7).map((p) => (
-            <ProductCard key={p.id} p={p} />
+      <div className="container-luxe mt-14">
+        <div className="grid grid-cols-2 overflow-hidden rounded-3xl bg-white ring-1 ring-black/5 lg:grid-cols-4">
+          {numbers.map(([v, l], i) => (
+            <div key={l} className={`px-4 py-7 text-center ${i % 2 ? '' : 'border-r'} border-ink/8 lg:border-r ${i === 3 ? 'lg:border-r-0' : ''} ${i < 2 ? 'border-b lg:border-b-0' : ''}`}>
+              <p className={`font-display text-4xl font-bold sm:text-5xl ${goldText}`}><CountUp value={v} /></p>
+              <p className="mt-1 text-sm text-muted">{l}</p>
+            </div>
           ))}
         </div>
       </div>
@@ -222,131 +92,271 @@ function SpecialOffers() {
   )
 }
 
-function Combos() {
-  const { addToCart } = useShop()
-  const { message } = App.useApp()
-  // A combo needs at least two of its products on the website
-  const ready = combos.filter((c) => c.items.map(findProduct).filter(Boolean).length >= 2)
-  if (!ready.length) return null
+/* ---------- 2. Featured products ---------- */
+function FeaturedProducts() {
+  const { publicProducts, categoryBySlug } = useStore()
+  const featured = publicProducts.filter((p) => p.featured).slice(0, 6)
   return (
-    <section className="container-x pt-12">
-      <SectionHead title="Combo Offers" text="Buy together and save extra on every set" />
-      <div className="grid gap-4 md:grid-cols-3">
-        {ready.map((c) => {
-          const items = c.items.map(findProduct).filter(Boolean)
-          const sum = items.reduce((t, p) => t + p.price, 0)
-          const comboPrice = Math.round((sum * (1 - c.extra / 100)) / 10) * 10
-          return (
-            <div key={c.title} className="flex flex-col rounded-2xl border border-line bg-white p-4">
-              <div className="flex items-center justify-between">
-                <p className="flex items-center gap-1.5 font-bold text-heading"><Gift size={17} className="text-accent" /> {c.title}</p>
-                <span className="rounded bg-new px-2 py-0.5 text-[11px] font-bold text-white">Extra {c.extra}% off</span>
-              </div>
-              <p className="mt-0.5 text-[13px]">{c.text}</p>
-              <div className="mt-3 flex items-center gap-2">
-                {items.map((p, i) => (
-                  <div key={p.id} className="flex items-center gap-2">
-                    {i > 0 && <span className="font-bold text-body">+</span>}
-                    <Link to={`/product/${p.id}`} title={p.name}>
-                      <ProductImage p={p} width={200} className="h-16 w-16 rounded-lg ring-1 ring-line sm:h-20 sm:w-20" />
+    <section className="bg-linen py-16 sm:py-20">
+      <div className="container-luxe">
+        <SectionHead
+          eyebrow="Featured Products"
+          title="Our most loved"
+          gold="pieces"
+          sub="Tap any product to see photos, finishes and details — then enquire on WhatsApp for price."
+        />
+        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {featured.map((p, i) => (
+            <Reveal key={p.id} delay={(i % 3) * 80}>
+              <article className="group flex h-full flex-col overflow-hidden rounded-3xl bg-white ring-1 ring-black/5 transition-all duration-500 hover:-translate-y-1 hover:shadow-[0_28px_50px_-30px_rgba(60,40,20,0.6)]">
+                <Link to={`/products/${p.slug}`} className="relative block aspect-[4/3.3] overflow-hidden bg-linen">
+                  <img src={p.images[0]} alt={`${p.name}${p.brand ? ` by ${p.brand}` : ''}`} loading="lazy" className="h-full w-full object-cover transition-transform duration-[1.2s] ease-luxe group-hover:scale-105" />
+                  <span className="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-gold-deep shadow-sm">
+                    {categoryBySlug(p.category)?.name}
+                  </span>
+                </Link>
+                <div className="flex flex-1 flex-col p-5 sm:p-6">
+                  <h3 className="text-xl font-semibold text-espresso">
+                    <Link to={`/products/${p.slug}`} className="hover:text-gold-deep">{p.name}</Link>
+                  </h3>
+                  <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted">{p.shortDescription}</p>
+                  <div className="mt-auto flex items-center gap-3 pt-5">
+                    <Link to={`/products/${p.slug}`} className="btn-gold inline-flex flex-1 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold">
+                      View Details <ArrowRight className="size-4" />
                     </Link>
+                    <a
+                      href={whatsappLink(`Hi, I'm interested in ${p.name} (${p.sku}). Please share price and availability.`)}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={`Enquire about ${p.name} on WhatsApp`}
+                      className="grid size-10 shrink-0 place-items-center rounded-full bg-espresso text-gold-light transition-colors hover:bg-gold hover:text-espresso"
+                    >
+                      <WhatsApp className="size-5" />
+                    </a>
                   </div>
-                ))}
-              </div>
-              <div className="mt-auto flex items-end justify-between gap-2 pt-4">
-                <p>
-                  <span className="text-xl font-extrabold text-heading">{inr(comboPrice)}</span> <s className="text-sm text-muted">{inr(sum)}</s>
-                  <span className="block text-xs font-bold text-new">You save {inr(sum - comboPrice)} more on the set</span>
-                </p>
-                <Button
-                  type="primary"
-                  onClick={() => {
-                    items.forEach((p) => addToCart(p.id, 1, { silent: true }))
-                    message.success(`${c.title} added to cart`)
-                  }}
-                >
-                  Add set
-                </Button>
-              </div>
-            </div>
-          )
-        })}
-      </div>
-      <p className="mt-2 text-xs">Combo price is a preview. Until the offers API is connected, the cart charges each item at its own selling price.</p>
-    </section>
-  )
-}
-
-function GroupRails() {
-  return groups.slice(0, 2).map((g) => (
-    <section key={g.key} className="container-x pt-12">
-      <SectionHead title={g.label} text={g.text} to={`/products?group=${g.key}`} />
-      <ProductRail list={products.filter((p) => p.group === g.key).sort(showcase).slice(0, 12)} />
-    </section>
-  ))
-}
-
-function Brands() {
-  if (!brands.length) return null
-  const row = [...brands, ...brands, ...brands, ...brands]
-  return (
-    <section className="pt-12">
-      <div className="container-x">
-        <SectionHead title="Our Brands" text="Genuine products from brands you trust" />
-      </div>
-      <div className="overflow-hidden border-y border-line bg-soft py-5">
-        <div className="marquee flex w-max gap-4">
-          {row.map((b, i) => {
-            const inner = b.logo ? (
-              <img src={b.logo} alt={b.name} decoding="async" className="h-14 w-36 object-contain mix-blend-multiply" style={b.logoZoom && b.logoZoom !== 1 ? { transform: `scale(${b.logoZoom})` } : undefined} />
-            ) : (
-              // No logo yet: a plain wordmark in the same size as the logos, so the strip looks even
-              <span className="max-w-[9.5rem] truncate text-center text-[17px] font-black uppercase tracking-[0.16em]" style={{ color: b.color && b.color.toLowerCase() !== '#1c1c1c' ? b.color : '#2b2825' }}>
-                {b.name}
-              </span>
-            )
-            const cls = 'flex h-20 w-48 shrink-0 flex-col items-center justify-center overflow-hidden rounded-xl bg-white ring-1 ring-line transition-shadow hover:shadow-md'
-            return b.partner ? (
-              <div key={`${b.name}-${i}`} title={b.name} className={cls}>{inner}</div>
-            ) : (
-              <Link key={`${b.name}-${i}`} to={`/products?brand=${encodeURIComponent(b.name)}`} title={b.name} className={cls}>{inner}</Link>
-            )
-          })}
+                </div>
+              </article>
+            </Reveal>
+          ))}
+        </div>
+        <div className="mt-10 flex justify-center">
+          <Button to="/products" variant="outline">See All Products</Button>
         </div>
       </div>
     </section>
   )
 }
 
-function RecentlyViewed() {
-  const { recentProducts } = useShop()
-  if (!recentProducts.length) return null
+/* ---------- 3. How it works ---------- */
+const steps = [
+  ['Explore', 'Browse products and brands here on the website, or on our online shop.', 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-3.5-3.5'],
+  ['Visit or enquire', 'Come to the showroom, call us, or send a WhatsApp — we share price and availability.', 'M4 5h16v11H8l-4 4z'],
+  ['Get it installed', 'We supply your products and support installation, with after-sales service later.', 'M14 6l4 4-8 8H6v-4zM13 7l4 4'],
+]
+
+function HowItWorks() {
   return (
-    <section className="container-x pt-12">
-      <SectionHead title="Recently Viewed" text="Pick up where you left off" />
-      <ProductRail list={recentProducts} />
+    <section className="bg-ivory py-16 sm:py-20">
+      <div className="container-luxe">
+        <SectionHead eyebrow="How it works" title="Your new bathroom in" gold="3 easy steps" />
+        <div className="relative mt-10 grid gap-5 md:grid-cols-3">
+          <div className="absolute left-[16%] right-[16%] top-10 hidden h-px border-t-2 border-dashed border-gold/40 md:block" aria-hidden />
+          {steps.map(([t, d, icon], i) => (
+            <Reveal key={t} delay={i * 100} className="relative rounded-3xl bg-white p-7 text-center ring-1 ring-black/5">
+              <span className="btn-gold relative mx-auto grid size-14 place-items-center rounded-full">
+                <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={icon} /></svg>
+                <span className="absolute -right-1 -top-1 grid size-6 place-items-center rounded-full bg-espresso text-xs font-semibold text-ivory">{i + 1}</span>
+              </span>
+              <h3 className="mt-5 text-xl font-semibold text-espresso">{t}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted">{d}</p>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/* ---------- 4. Brands (chocolate) ---------- */
+function Brands() {
+  return (
+    <section className="bg-[#1c120d] py-16 sm:py-20">
+      <div className="container-luxe">
+        <SectionHead light eyebrow="Our brands" title="World-class brands," gold="one showroom" sub="See them side by side at our showroom in Sahibabad." />
+        <div className="mt-10 grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-7">
+          {partners.map((p) => (
+            <div key={p.name} className="grid h-20 place-items-center rounded-2xl bg-ivory px-4 transition-transform duration-300 hover:-translate-y-1">
+              <img src={`/images/partner/${p.logo}`} alt={p.name} loading="lazy" className="max-h-10 w-auto object-contain" />
+            </div>
+          ))}
+        </div>
+        <div className="mt-10 flex justify-center">
+          <Button to="/collections" variant="gold">Explore Brands</Button>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/* ---------- 5. Showroom ---------- */
+function Showroom() {
+  const imgs = [gallery[4], gallery[7], gallery[11], gallery[1], gallery[15]]
+  return (
+    <section className="bg-ivory py-16 sm:py-20">
+      <div className="container-luxe">
+        <SectionHead
+          center={false}
+          eyebrow="Our showroom"
+          title="Visit us in"
+          gold="Sahibabad"
+          sub="Full bathroom settings you can walk through — open all 7 days."
+          action={<Button to="/gallery" variant="outline">View Gallery</Button>}
+        />
+        <div className="mt-10 grid grid-cols-2 gap-3 md:grid-cols-4 md:grid-rows-2 md:gap-4">
+          {imgs.map((src, i) => (
+            <Reveal key={src} delay={i * 60} className={i === 0 ? 'col-span-2 row-span-2' : ''}>
+              <Link to="/gallery" className="group block h-full overflow-hidden rounded-2xl">
+                <img
+                  src={src}
+                  alt="Bathroom display at the Grandeur Bath showroom"
+                  loading="lazy"
+                  className={`w-full object-cover transition-transform duration-[1.2s] ease-luxe group-hover:scale-105 ${i === 0 ? 'aspect-square h-full md:aspect-auto' : 'aspect-square'}`}
+                />
+              </Link>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/* ---------- 6. Review ---------- */
+function Review() {
+  const t = testimonials[0]
+  return (
+    <section className="px-3 sm:px-5">
+      <Reveal className="mx-auto flex max-w-[1440px] flex-col items-center gap-6 rounded-[32px] bg-gradient-to-r from-[#1f150f] via-walnut to-[#1f150f] px-6 py-12 text-center text-ivory sm:py-14">
+        <span className="text-xl tracking-[0.3em] text-gold-light" aria-hidden>❝</span>
+        <blockquote className="max-w-3xl font-display text-2xl leading-snug sm:text-3xl">{t.quote}</blockquote>
+        <p className="text-sm font-semibold text-gold-light">— {t.name}</p>
+        <Link to="/testimonials" className="text-sm text-ivory/70 underline underline-offset-4 hover:text-ivory">Read client stories</Link>
+      </Reveal>
+    </section>
+  )
+}
+
+/* ---------- 7. SEO content ---------- */
+function SeoContent() {
+  const links = [
+    ['Wash basins & counter-top basins', '/products?q=basin'],
+    ['Faucets & basin mixers', '/products?category=faucets'],
+    ['Rain showers & hand showers', '/products?q=shower'],
+    ['Freestanding bathtubs', '/products?q=tub'],
+    ['Shower drains & channels', '/products?category=drainage-solution'],
+    ['Plumbing & water tanks', '/products?category=plumbing-solution'],
+    ['Quartz, marble & HPL surfaces', '/products?category=advance-surfaces'],
+    ['RO water purifiers', '/products?category=water-purifier'],
+  ]
+  return (
+    <section className="bg-ivory py-16 sm:py-20">
+      <div className="container-luxe grid gap-10 lg:grid-cols-[1.3fr_1fr] lg:gap-14">
+        <Reveal>
+          <p className="text-xs font-semibold uppercase tracking-[0.28em] text-gold-deep">Bathroom fittings showroom</p>
+          <h2 className="mt-3 text-3xl font-semibold leading-tight text-espresso sm:text-4xl">
+            Luxury bathroom fittings in <span className={goldText}>Ghaziabad & Delhi NCR</span>
+          </h2>
+          <div className="mt-5 space-y-4 leading-relaxed text-muted">
+            <p>
+              Grandeur Bath is a premium bathroom fittings and sanitary ware showroom in Sahibabad, Ghaziabad, serving
+              homeowners, architects, interior designers and builders across Ghaziabad, Noida, Delhi and the wider Delhi NCR.
+            </p>
+            <p>
+              Under one roof you will find <strong className="font-semibold text-ink">Duravit, Kohler, Roca, Brizo, Delta and Viega</strong>{' '}
+              — wall-hung and counter-top wash basins, basin mixers, rain showers, freestanding bathtubs, smart toilets, shower
+              drains, stainless steel water tanks, pressure pumps and quartz surfaces, with installation support and after-sales service.
+            </p>
+          </div>
+        </Reveal>
+        <Reveal delay={100} className="self-start rounded-3xl bg-white p-6 ring-1 ring-black/5 sm:p-7">
+          <h3 className="text-lg font-semibold text-espresso">Popular categories</h3>
+          <ul className="mt-3 divide-y divide-ink/8">
+            {links.map(([label, to]) => (
+              <li key={to}>
+                <Link to={to} className="group flex items-center justify-between py-3 text-[15px] text-ink hover:text-gold-deep">
+                  {label}
+                  <ArrowRight className="size-4 text-gold transition-transform group-hover:translate-x-1" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Reveal>
+      </div>
+    </section>
+  )
+}
+
+/* ---------- 8. Arrange a visit ---------- */
+function ArrangeVisit() {
+  const [form, setForm] = useState({ name: '', date: '' })
+  const submit = (e) => {
+    e.preventDefault()
+    const text = [`Hi Grandeur Bath, I'd like to arrange a showroom visit.`, form.name && `Name: ${form.name}`, form.date && `Preferred day: ${form.date}`]
+      .filter(Boolean)
+      .join('\n')
+    window.open(whatsappLink(text), '_blank', 'noopener')
+  }
+  const field = 'w-full rounded-xl border border-ink/15 bg-white px-4 py-3 text-base text-ink focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/20'
+  return (
+    <section className="grid bg-linen md:grid-cols-2">
+      <div className="flex flex-col justify-center px-6 py-14 sm:px-12 lg:px-16 xl:pl-[max(3rem,calc((100vw-1320px)/2+3rem))]">
+        <Reveal>
+          <p className="text-xs font-semibold uppercase tracking-[0.28em] text-gold-deep">Book a visit</p>
+          <h2 className="mt-3 text-3xl font-semibold text-espresso sm:text-4xl">Arrange a showroom visit</h2>
+          <p className="mt-3 max-w-sm leading-relaxed text-muted">Tell us your name and a day — we'll confirm on WhatsApp and keep the right pieces ready.</p>
+          <form onSubmit={submit} className="mt-7 grid max-w-md gap-4 sm:grid-cols-2">
+            <label className="block">
+              <span className="mb-1.5 block text-sm font-medium text-ink">Your name</span>
+              <input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className={field} autoComplete="name" />
+            </label>
+            <label className="block">
+              <span className="mb-1.5 block text-sm font-medium text-ink">Preferred day</span>
+              <input type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} className={field} />
+            </label>
+            <button type="submit" className="btn-gold inline-flex items-center justify-center gap-2 rounded-full py-3.5 text-sm font-semibold sm:col-span-2">
+              <WhatsApp className="size-4" /> Request on WhatsApp
+            </button>
+          </form>
+          <p className="mt-6 max-w-md text-sm leading-relaxed text-muted">
+            {contact.address} · <a href={contact.phoneHref} className="font-medium text-ink hover:text-gold-deep">{contact.phones[0]}</a>
+          </p>
+        </Reveal>
+      </div>
+      <div className="relative min-h-[320px] overflow-hidden">
+        <img src="/images/gallery/gallery-08.jpeg" alt="Arched marble basin display at the showroom" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+      </div>
     </section>
   )
 }
 
 export default function Home() {
-  usePageTitle()
   return (
     <>
-      <HeroBanners />
-      <CategoryStrip />
-      <RecentlyViewed />
-      <ShopByCategory />
-      <Trending />
-      <SpecialOffers />
-      <Combos />
-      <GroupRails />
+      <Seo
+        path="/"
+        description="Grandeur Bath, Sahibabad, Ghaziabad — luxury bathroom fittings, sanitary ware, faucets, showers and bathtubs from Duravit, Kohler, Roca, Brizo, Delta and Viega. Visit our showroom near Rajbagh Metro, open 7 days."
+      />
+      <HeroSlider />
+      <ProductTiles />
+      <FeatureBar />
+      <About />
+      <FeaturedProducts />
+      <HowItWorks />
       <Brands />
-      <div className="pt-12">
-        <WhyUs />
-      </div>
-      <Testimonials />
-      <CtaBanner />
+      <Showroom />
+      <Review />
+      <SeoContent />
+      <ArrangeVisit />
     </>
   )
 }

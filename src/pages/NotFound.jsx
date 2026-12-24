@@ -1,20 +1,16 @@
-import { Button } from 'antd'
-import { Link } from 'react-router-dom'
-import IconTile from '../components/IconTile'
-import usePageTitle from '../utils/usePageTitle'
+import Button from '../components/Button'
+import Seo from '../components/Seo'
 
 export default function NotFound() {
-  usePageTitle('Page not found')
   return (
-    <section className="section bg-light">
-      <div className="container-x text-center py-10">
-        <IconTile icon="bathtub" size="lg" />
-        <h1 className="mt-4 text-5xl font-bold text-secondary">404</h1>
-        <p className="mt-2 text-lg">The page you are looking for does not exist.</p>
-        <Link to="/">
-          <Button type="primary" size="large" className="!mt-6">Back to home</Button>
-        </Link>
-      </div>
+    <>
+      <Seo title="Page not found" description="The page you are looking for could not be found." noindex />
+      <section className="container-luxe flex min-h-[70vh] max-h-[900px] flex-col items-center justify-center py-24 text-center">
+      <p className="font-display text-[8rem] leading-none text-gold/40">404</p>
+      <h1 className="mt-4 text-4xl sm:text-5xl">This room doesn't exist</h1>
+      <p className="mt-4 text-muted">The page you're looking for has moved or never was.</p>
+      <Button to="/" className="mt-10">Back to home</Button>
     </section>
+    </>
   )
 }

@@ -1,84 +1,97 @@
 import PageHero from '../components/PageHero'
-import SectionTitle from '../components/SectionTitle'
-import IconTile from '../components/IconTile'
-import LeadForm from '../components/LeadForm'
-import Faq from '../sections/Faq'
-import { company, photo } from '../data/content'
-import Tilt from '../components/Tilt'
-
-// Address and map come from the admin panel (content: company)
-const mapQuery = company.mapQuery || company.address
-
-const channels = [
-  { icon: 'phone', color: 'orange', title: 'Call us', lines: [company.phone, 'Mon to Sat, 10 am - 7 pm'], href: `tel:${company.phoneRaw}` },
-  { icon: 'whatsapp', color: 'green', title: 'WhatsApp', lines: [company.phone, 'Send photos and drawings'], href: `https://wa.me/${company.whatsapp}` },
-  { icon: 'email', color: 'blue', title: 'Email', lines: [company.email, 'Reply within 24 hours'], href: `mailto:${company.email}` },
-  { icon: 'location', color: 'purple', title: 'Visit us', lines: [company.address.split(',').slice(0, 2).join(','), company.address.split(',').slice(-2).join(',').trim()], href: `https://maps.google.com/?q=${encodeURIComponent(mapQuery)}` },
-]
+import Reveal from '../components/Reveal'
+import EnquiryForm from '../components/EnquiryForm'
+import { Clock, Mail, Phone, Pin, WhatsApp } from '../components/Icons'
+import { contact, socials, whatsappLink } from '../data/site'
+import Seo, { breadcrumbLd } from '../components/Seo'
 
 export default function Contact() {
+  const cards = [
+    { icon: Phone, label: 'Call us', value: contact.phones.join('  ·  '), href: contact.phoneHref, cta: 'Tap to call' },
+    { icon: WhatsApp, label: 'WhatsApp', value: contact.phones[0], href: whatsappLink(), cta: 'Start a chat' },
+    { icon: Mail, label: 'Email', value: contact.email, href: `mailto:${contact.email}`, cta: 'Write to us' },
+    { icon: Clock, label: 'Hours', value: contact.hours, cta: 'Walk-ins welcome' },
+  ]
+
   return (
     <>
+      <Seo
+        title="Contact Us — Visit Our Bathroom Showroom in Sahibabad"
+        path="/contact"
+        description="Contact Grandeur Bath: Shop No. 43, Apollo Market, near Rajbagh Metro Station, Sahibabad, Ghaziabad. Call +91 88263 77525, WhatsApp or send an enquiry. Showroom open 7 days."
+        jsonLd={breadcrumbLd([['Home', '/'], ['Contact', '/contact']])}
+      />
       <PageHero
-        crumb="Contact"
-        title="Let us plan your dream bathroom"
-        text="Ask for a quotation, visit us or talk to our team about your home or hotel project."
-        img="photo-1604709177225-055f99402ea3"
+        eyebrow="Contact & enquiry"
+        title={<>Let's plan your <em className="text-gold">bathroom</em></>}
+        lead="Give us a call, drop us a line, or send an enquiry below — our team will get back to you shortly."
+        crumbs={[['Contact']]}
       />
 
-      <section className="section bg-pattern">
-        <div className="container-x">
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {channels.map((c, i) => (
-              <Tilt
-                as="a"
-                key={c.title}
-                delay={i * 80}
-                href={c.href}
-                target={c.href.startsWith('http') ? '_blank' : undefined}
-                rel="noreferrer"
-                className="flex items-center gap-4 rounded-2xl bg-white ring-1 ring-line p-4"
-              >
-                <IconTile icon={c.icon} color={c.color} size="lg" />
-                <div className="min-w-0">
-                  <p className="font-heading font-semibold text-heading">{c.title}</p>
-                  <p className="text-sm text-secondary font-semibold truncate">{c.lines[0]}</p>
-                  <p className="text-xs">{c.lines[1]}</p>
-                </div>
-              </Tilt>
-            ))}
-          </div>
-
-          <div className="mt-8 grid lg:grid-cols-12 gap-6">
-            <div className="lg:col-span-7 rounded-2xl bg-white ring-1 ring-line p-5 md:p-7 shadow-[0_20px_40px_-28px_rgba(9,44,76,.35)]">
-              <SectionTitle center={false} tag="Request a quotation" title="Tell us what you need" />
-              <div className="-mt-3">
-                <LeadForm submitText="Send requirement" withMessage />
-              </div>
-            </div>
-            <div className="lg:col-span-5 flex flex-col gap-4">
-              <div className="relative rounded-2xl overflow-hidden h-48">
-                <img src={photo('photo-1600488999585-e4364713b90a', 800)} alt="Bathroom vanity display" className="h-full w-full object-cover" loading="lazy" />
-                <div className="absolute inset-0 bg-gradient-to-t from-secondary/90 to-transparent" />
-                <div className="absolute inset-x-4 bottom-4">
-                  <p className="font-heading font-semibold text-white">{company.legal}</p>
-                  <p className="text-xs text-white/80">{company.address}</p>
-                </div>
-              </div>
-              <div className="flex-1 rounded-2xl overflow-hidden ring-1 ring-line min-h-[280px]">
-                <iframe
-                  title="Grandeur Bath office location"
-                  src={`https://maps.google.com/maps?q=${encodeURIComponent(mapQuery)}&z=15&output=embed`}
-                  className="h-full w-full min-h-[280px] border-0"
-                  loading="lazy"
-                />
-              </div>
-            </div>
-          </div>
+      <section className="py-16 sm:py-20">
+        <div className="container-luxe grid gap-px bg-ink/10 sm:grid-cols-2 lg:grid-cols-4">
+          {cards.map(({ icon: Icon, label, value, href, cta }, i) => {
+            const Tag = href ? 'a' : 'div'
+            return (
+              <Reveal key={label} delay={i * 80} className="bg-ivory">
+                <Tag
+                  {...(href ? { href, target: href.startsWith('http') ? '_blank' : undefined, rel: 'noreferrer' } : {})}
+                  className="group flex h-full flex-col p-8 transition-colors hover:bg-linen"
+                >
+                  <Icon className="size-6 text-gold" />
+                  <p className="mt-6 text-[11px] uppercase tracking-[0.26em] text-muted">{label}</p>
+                  <p className="mt-2 font-display text-xl leading-snug">{value}</p>
+                  <p className="mt-auto pt-6 text-[11px] uppercase tracking-[0.22em] text-gold transition-transform group-hover:translate-x-1">{cta} →</p>
+                </Tag>
+              </Reveal>
+            )
+          })}
         </div>
       </section>
 
-      <Faq />
+      <section id="visit" className="scroll-mt-24 pb-24 sm:pb-32">
+        <div className="container-luxe grid gap-14 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
+          <Reveal className="bg-linen p-7 sm:p-12">
+            <p className="eyebrow">Send an enquiry</p>
+            <h2 className="mt-5 text-4xl leading-tight sm:text-5xl">
+              Tell us what you're <em className="text-gold">dreaming</em> of
+            </h2>
+            <p className="mt-4 max-w-md text-sm leading-relaxed text-muted">
+              Products, a complete bathroom, or a showroom visit — share a few details and we'll get back to you.
+            </p>
+            <div className="mt-10">
+              <EnquiryForm defaultSubject="" />
+            </div>
+          </Reveal>
+
+          <Reveal delay={120} className="flex flex-col gap-6">
+            <div className="min-h-[340px] flex-1 overflow-hidden">
+              <iframe
+                title="Grandeur Bath on Google Maps"
+                src={contact.mapEmbed}
+                className="h-full min-h-[340px] w-full grayscale-[0.6] sepia-[0.2]"
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+              />
+            </div>
+            <div className="grain bg-espresso p-8 text-ivory">
+              <Pin className="size-6 text-gold-light" />
+              <p className="mt-4 text-[11px] uppercase tracking-[0.26em] text-gold-light">Showroom</p>
+              <p className="mt-2 font-display text-2xl leading-snug">{contact.address}</p>
+              <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2">
+                <a href={contact.mapLink} target="_blank" rel="noreferrer" className="link-underline text-[11px] uppercase tracking-[0.22em]">
+                  Get directions
+                </a>
+                {socials.slice(0, 2).map((s) => (
+                  <a key={s.label} href={s.href} target="_blank" rel="noreferrer" className="link-underline text-[11px] uppercase tracking-[0.22em] text-ivory/70">
+                    {s.label}
+                  </a>
+                ))}
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </section>
     </>
   )
 }

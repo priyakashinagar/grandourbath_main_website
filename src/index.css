@@ -1,184 +1,136 @@
-/* AntD styles live in the "antd" layer so Tailwind utilities can override them */
-@layer theme, base, antd, components, utilities;
 @import "tailwindcss";
 
-/* Store layout based on plantex.in, colours taken from the Grandeur Bath gold logo */
 @theme {
-  --color-primary: #AE7714;
-  --color-primary-dark: #8A5C0B;
-  --color-primary-50: #FBF6EC;
-  --color-primary-100: #F5EAD3;
-  --color-primary-200: #E8D2A2;
-  --color-secondary: #161412;
-  --color-secondary-light: #333333;
-  --color-dark: #1C1C1C;
-  --color-gold: #D9B25F;
-  --color-bronze: #B6713E;
-  --color-accent: #E95200;
-  --color-sale: #DB0000;
-  --color-new: #0D9D00;
-  --color-success: #0D9D00;
-  --color-info: #155EEF;
-  --color-teal: #0E9384;
-  --color-purple: #6938EF;
-  --color-body: #666666;
-  --color-heading: #1C1C1C;
-  --color-light: #F4F5F7;
-  --color-soft: #FBFBFB;
-  --color-muted: #B5B5B5;
-  --color-line: #E5E5E5;
+  --color-ivory: #f4efe8;
+  --color-linen: #ebe3d8;
+  --color-sand: #ddd1c1;
+  --color-stone: #b9a995;
+  --color-espresso: #241913;
+  --color-walnut: #33241c;
+  --color-umber: #5a4535;
+  --color-ink: #2a1e18;
+  --color-muted: #6f6157;
+  --color-gold: #b48c55;
+  --color-gold-light: #d6b787;
+  --color-gold-deep: #8f6a38;
+  --color-clay: #b07b59;
+  --color-chalk: #f6f3ee;
 
-  --font-sans: "DM Sans", sans-serif;
-  --font-heading: "DM Sans", sans-serif;
+  --font-display: "Playfair Display", ui-serif, Georgia, serif;
+  --font-sans: "Jost", ui-sans-serif, system-ui, sans-serif;
+
+  --ease-luxe: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-marquee: marquee 40s linear infinite;
+  --animate-fade-up: fade-up 1.2s var(--ease-luxe) both;
+  --animate-slow-zoom: slow-zoom 14s ease-out both;
+
+  --animate-rise: rise 1.1s var(--ease-luxe) both;
+  --animate-ken-burns: ken-burns 9s ease-out both;
+  --animate-hero-drift: hero-drift 7s ease-out both;
+  --animate-progress: progress linear both;
+  --animate-scroll-cue: scroll-cue 2.2s var(--ease-luxe) infinite;
+
+  @keyframes rise {
+    from { transform: translateY(110%); }
+    to { transform: translateY(0); }
+  }
+  @keyframes hero-drift {
+    from { transform: scale(1.05); }
+    to { transform: scale(1); }
+  }
+  @keyframes ken-burns {
+    from { transform: scale(1.18) translate3d(1.5%, 1%, 0); }
+    to { transform: scale(1.04) translate3d(0, 0, 0); }
+  }
+  @keyframes progress {
+    from { width: 0; }
+    to { width: 100%; }
+  }
+  @keyframes scroll-cue {
+    0% { transform: translateY(-100%); }
+    100% { transform: translateY(200%); }
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(28px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes slow-zoom {
+    from { transform: scale(1.12); }
+    to { transform: scale(1); }
+  }
 }
 
 @layer base {
-  html { scroll-behavior: smooth; }
-  #root { overflow-x: clip; }
-  body {
-    margin: 0;
-    background: #ffffff;
-    color: var(--color-body);
-    font-family: var(--font-sans);
-    font-size: 15px;
-    -webkit-font-smoothing: antialiased;
+  html {
+    scroll-behavior: smooth;
   }
-  h1, h2, h3, h4, h5 { font-family: var(--font-heading); color: var(--color-heading); margin: 0; letter-spacing: -0.01em; }
-  p { margin: 0; }
-  img { max-width: 100%; }
-  a { color: inherit; text-decoration: none; }
+  body {
+    @apply bg-ivory text-ink font-sans antialiased;
+  }
+  ::selection {
+    @apply bg-gold text-ivory;
+  }
+  h1, h2, h3, h4 {
+    @apply font-display font-normal;
+    letter-spacing: -0.01em;
+  }
 }
 
 @layer components {
-  .container-x { width: 100%; max-width: 1320px; margin-inline: auto; padding-inline: 16px; }
-  @media (min-width: 768px) { .container-x { padding-inline: 24px; } }
-
-  .section { padding-block: 40px; }
-  @media (min-width: 1024px) { .section { padding-block: 52px; } }
-
-  /* Section backgrounds */
-  .bg-soft { background: linear-gradient(180deg, #FBF7EF 0%, #FFFFFF 100%); }
-  .bg-cool { background: #F7F8FA; }
-  .bg-pattern {
-    background-color: #ffffff;
-    background-image: radial-gradient(rgba(28, 28, 28, .05) 1px, transparent 1px);
-    background-size: 20px 20px;
+  .btn-gold {
+    @apply bg-gradient-to-b from-[#e6c274] to-[#c4923c] text-espresso shadow-[0_10px_24px_-12px_rgba(150,105,40,0.9)] hover:from-[#ecca80] hover:to-[#b88534];
   }
-
-  .card-hover { transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
-  .card-hover:hover { transform: translateY(-4px); box-shadow: 0 14px 34px -14px rgba(9, 44, 76, .22); border-color: var(--color-primary-200); }
-
-  /* 3D reveal + hover tilt (components/Tilt.jsx) */
-  .tilt, .reveal {
+  .container-luxe {
+    @apply mx-auto w-full max-w-[1320px] px-5 sm:px-8 lg:px-12;
+  }
+  .eyebrow {
+    @apply inline-flex items-center gap-3 text-[11px] font-normal uppercase tracking-[0.32em] text-gold;
+  }
+  .eyebrow::before {
+    content: "";
+    @apply block h-px w-8 bg-current;
+  }
+  .link-underline {
+    @apply relative inline-block;
+  }
+  .link-underline::after {
+    content: "";
+    @apply absolute -bottom-1 left-0 h-px w-full origin-right scale-x-0 bg-current transition-transform duration-500;
+  }
+  .link-underline:hover::after,
+  .link-underline.active::after {
+    @apply origin-left scale-x-100;
+  }
+  .grain {
     position: relative;
-    opacity: 0;
-    transform: perspective(1000px) rotateX(16deg) translateY(30px);
-    transition: opacity .7s ease, transform .7s cubic-bezier(.2, .7, .2, 1), box-shadow .35s ease;
-    transform-style: preserve-3d;
-    will-change: transform;
   }
-  .tilt.is-in, .reveal.is-in {
-    opacity: 1;
-    transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(0);
-  }
-  .tilt.ready { transition: opacity .7s ease, transform .2s ease-out, box-shadow .35s ease; }
-  .tilt.ready:hover {
-    transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-6px);
-    box-shadow: 0 24px 44px -22px rgba(9, 44, 76, .45);
-  }
-  .tilt-shine {
+  .grain::before {
+    content: "";
     position: absolute;
     inset: 0;
-    border-radius: inherit;
     pointer-events: none;
-    background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, .28), transparent 55%);
-    opacity: 0;
-    transition: opacity .3s ease;
-  }
-  .tilt.ready:hover .tilt-shine { opacity: 1; }
-
-  /* Slow zoom on hero background photos */
-  @keyframes kenburns { from { transform: scale(1) } to { transform: scale(1.1) } }
-  .kenburns { animation: kenburns 18s ease-in-out infinite alternate; }
-
-  /* Floating 3D hero card */
-  @keyframes float3d {
-    0%, 100% { transform: perspective(1200px) rotateY(-10deg) rotateX(4deg) translateY(0); }
-    50% { transform: perspective(1200px) rotateY(-6deg) rotateX(2deg) translateY(-10px); }
-  }
-  .float3d { animation: float3d 7s ease-in-out infinite; transform-style: preserve-3d; }
-
-  @keyframes floaty { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-8px) } }
-  .floaty { animation: floaty 5s ease-in-out infinite; }
-
-  @media (prefers-reduced-motion: reduce) {
-    .floaty, .kenburns, .float3d { animation: none; }
-    .tilt, .reveal { opacity: 1; transform: none; transition: none; }
+    opacity: 0.06;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 }
 
-/* Equal-height testimonial slides */
-.slick-track { display: flex !important; }
-.slick-slide { height: auto !important; }
-.slick-slide > div { height: 100%; padding-block: 8px; }
-.ant-carousel .slick-dots li button { background: var(--color-primary) !important; }
-
-/* Sliders (Swiper) */
-.hero-bg-on { animation: kenburns 9s ease-out forwards; }
-.hero-on .hero-anim { animation: heroUp .8s cubic-bezier(.2, .7, .2, 1) both; animation-delay: var(--d, 0ms); }
-@keyframes heroUp { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
-.swiper-pagination-bullet { width: 9px; height: 9px; background: var(--color-secondary); opacity: .25; transition: all .3s ease; }
-.swiper-pagination-bullet-active { width: 26px; border-radius: 6px; background: var(--color-primary); opacity: 1; }
-.hero-slider .swiper-pagination { bottom: 32px !important; text-align: left; padding-inline: max(16px, calc((100vw - 1320px) / 2 + 24px)); }
-.hero-slider .swiper-pagination-bullet { background: #fff; opacity: .5; }
-.hero-slider .swiper-pagination-bullet-active { background: var(--color-primary); opacity: 1; }
-.slider-pad { padding: 10px 4px 44px !important; }
-.coverflow .swiper-slide { width: 300px; }
-@media (min-width: 768px) { .coverflow .swiper-slide { width: 340px; } }
-.coverflow .swiper-slide-shadow-left, .coverflow .swiper-slide-shadow-right { border-radius: 16px; }
-@media (prefers-reduced-motion: reduce) {
-  .hero-anim, .hero-bg-on { animation: none !important; }
+/* Scroll reveal */
+.reveal {
+  opacity: 0;
+  transform: translateY(36px);
+  transition: opacity 1.1s var(--ease-luxe), transform 1.1s var(--ease-luxe);
 }
-
-/* 3D icon pop on hover */
-.icon3d { transition: transform .35s cubic-bezier(.2, .7, .2, 1); }
-.icon3d img { transition: transform .35s cubic-bezier(.2, .7, .2, 1); }
-.tilt:hover .icon3d, .icon3d:hover { transform: translateZ(30px) scale(1.06); }
-.tilt:hover .icon3d img, .icon3d:hover img { transform: rotate(-8deg) scale(1.12); }
-
-/* ---------- Store UI (Plantex style) ---------- */
-.no-scrollbar { scrollbar-width: none; }
-.no-scrollbar::-webkit-scrollbar { display: none; }
-
-.mega-panel { opacity: 0; visibility: hidden; transform: translateY(8px); transition: opacity .2s ease, transform .2s ease, visibility .2s; }
-.mega-trigger:hover > .mega-panel, .mega-trigger:focus-within > .mega-panel { opacity: 1; visibility: visible; transform: none; }
-
-.pcard { transition: box-shadow .25s ease, border-color .25s ease, transform .25s ease; }
-.pcard:hover { box-shadow: 0 16px 36px -20px rgba(0, 0, 0, .28); border-color: #d6d6d6; transform: translateY(-3px); }
-.pcard .pcard-actions { opacity: 0; transform: translateX(8px); transition: all .25s ease; }
-.pcard:hover .pcard-actions, .pcard:focus-within .pcard-actions { opacity: 1; transform: none; }
-@media (hover: none) { .pcard .pcard-actions { opacity: 1; transform: none; } }
-
-@keyframes marquee { from { transform: translateX(0) } to { transform: translateX(-50%) } }
-.marquee { animation: marquee 30s linear infinite; }
-.marquee:hover { animation-play-state: paused; }
-
-@keyframes ticker { 0%, 28% { transform: translateY(0) } 33%, 61% { transform: translateY(-33.3333%) } 66%, 94% { transform: translateY(-66.6667%) } 100% { transform: translateY(0) } }
-.ticker { animation: ticker 12s ease-in-out infinite; }
-
-.store-slider .swiper-pagination { bottom: 14px !important; }
-.store-slider .swiper-pagination-bullet { background: #fff; opacity: .6; }
-.store-slider .swiper-pagination-bullet-active { background: var(--color-primary); opacity: 1; }
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .marquee, .ticker { animation: none; }
+  .reveal { opacity: 1; transform: none; transition: none; }
+  *, *::before, *::after { animation: none !important; scroll-behavior: auto !important; }
 }
-
-/* ---------- Gold finish ---------- */
-.gold-grad { background-image: linear-gradient(135deg, #D2A645 0%, #AE7714 55%, #8A5C0B 100%); }
-.gold-text { background: linear-gradient(135deg, #E6C46E, #B98222 60%, #D9B25F); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.gold-line { height: 2px; background: linear-gradient(90deg, transparent, #D2A645 20%, #F0D592 50%, #D2A645 80%, transparent); }
-
-/* Solid AntD primary buttons get the same metallic gradient as the logo */
-.ant-btn.ant-btn-color-primary.ant-btn-variant-solid:not(:disabled) { background-image: linear-gradient(135deg, #C99A3B 0%, #AE7714 55%, #8F600E 100%); border-color: transparent; }
-.ant-btn.ant-btn-color-primary.ant-btn-variant-solid:not(:disabled):hover { background-image: linear-gradient(135deg, #D8AB4C 0%, #B98222 55%, #9A6912 100%); }

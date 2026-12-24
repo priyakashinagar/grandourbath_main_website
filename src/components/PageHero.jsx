@@ -1,27 +1,38 @@
-import { Breadcrumb } from 'antd'
 import { Link } from 'react-router-dom'
-import Tilt from './Tilt'
-import { photo } from '../data/content'
-import usePageTitle from '../utils/usePageTitle'
 
-export default function PageHero({ title, text, crumb, img }) {
-  usePageTitle(typeof title === 'string' ? title : crumb)
+/** Compact page header: breadcrumb, title and lead in one band, optional image below. */
+export default function PageHero({ eyebrow, title, lead, image, crumbs = [] }) {
   return (
-    <section className="relative overflow-hidden bg-secondary">
-      <img src={photo(img, 1920)} alt="" className="kenburns absolute inset-0 h-full w-full object-cover" />
-      <div className="absolute inset-0 bg-gradient-to-r from-secondary/95 via-secondary/65 to-secondary/5" />
-      <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-secondary/50 to-transparent" />
-      <Tilt flat className="container-x relative py-14 md:py-20 lg:py-24">
-        <Breadcrumb
-          className="[&_a]:!text-white/80 [&_.ant-breadcrumb-separator]:!text-white/60 [&_li:last-child]:!text-primary [&_li]:!font-semibold"
-          items={[{ title: <Link to="/">Home</Link> }, { title: crumb }]}
-        />
-        <h1 className="mt-3 !text-white text-[32px] md:text-[46px] font-extrabold leading-[1.12] max-w-2xl drop-shadow-[0_4px_20px_rgba(0,0,0,.3)]">
-          {title}
-        </h1>
-        {text && <p className="mt-3 text-white/85 text-base md:text-lg max-w-xl leading-relaxed">{text}</p>}
-        <span className="mt-5 block h-1 w-16 rounded-full bg-primary" />
-      </Tilt>
+    <section className="pt-6 sm:pt-8">
+      <div className="container-luxe">
+        <div className="grid gap-4 border-b border-ink/10 pb-8 lg:grid-cols-[1.4fr_1fr] lg:items-end lg:gap-10">
+          <div className="animate-fade-up">
+            {crumbs.length > 0 && (
+              <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-xs uppercase tracking-[0.18em] text-muted">
+                <Link to="/" className="hover:text-gold-deep">Home</Link>
+                {crumbs.map(([label, to]) => (
+                  <span key={label} className="flex items-center gap-2">
+                    <span className="text-stone">/</span>
+                    {to ? <Link to={to} className="hover:text-gold-deep">{label}</Link> : <span className="text-gold-deep">{label}</span>}
+                  </span>
+                ))}
+              </nav>
+            )}
+            <h1 className="mt-3 text-4xl font-semibold leading-tight text-espresso sm:text-5xl">{title}</h1>
+            {eyebrow && !crumbs.length && <p className="mt-2 text-sm text-muted">{eyebrow}</p>}
+          </div>
+          {lead && (
+            <p className="animate-fade-up max-w-md text-[15px] leading-relaxed text-muted [animation-delay:150ms] lg:justify-self-end">{lead}</p>
+          )}
+        </div>
+      </div>
+      {image && (
+        <div className="container-luxe mt-8">
+          <div className="relative h-[34vh] max-h-[420px] min-h-[220px] overflow-hidden rounded-[28px]">
+            <img src={image} alt="" className="h-full w-full object-cover" />
+          </div>
+        </div>
+      )}
     </section>
   )
 }

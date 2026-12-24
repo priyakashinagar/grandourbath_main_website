@@ -1,17 +1,11 @@
 import { Link } from 'react-router-dom'
-import logo from '../assets/logo.png'
 
-export default function Logo({ light = false }) {
+export default function Logo({ light = false, className = '' }) {
   return (
-    <Link to="/" className="flex items-center gap-2.5 shrink-0" aria-label="Grandeur Bath home">
-      <img src={logo} alt="" className="h-9 w-auto sm:h-10" />
-      <span className="leading-none">
-        <span className={`block font-heading font-bold text-[15px] sm:text-lg tracking-[.06em] sm:tracking-[.08em] uppercase ${light ? 'text-white' : 'text-secondary'}`}>
-          Grandeur <span className="text-primary">Bath</span>
-        </span>
-        <span className={`hidden sm:block mt-0.5 text-[10px] font-semibold tracking-[.14em] uppercase ${light ? 'text-white/60' : 'text-body'}`}>
-          by Ishan Tubes Pvt Ltd
-        </span>
+    <Link to="/" className={`group flex items-center gap-3 ${className}`} aria-label="Grandeur Bath — home">
+      <img src="/images/logo/grandeur-logo-icon.png" alt="" className="h-8 w-auto transition-transform duration-700 group-hover:rotate-[8deg] sm:h-9" />
+      <span className={`font-display text-xl leading-none tracking-wide sm:text-2xl transition-colors duration-500 ${light ? 'text-ivory' : 'text-ink'}`}>
+        Grandeur <span className="italic text-gold">Bath</span>
       </span>
     </Link>
   )
