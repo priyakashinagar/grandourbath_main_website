@@ -13,7 +13,7 @@ const empty = { name: '', phone: '', email: '', subject: '', message: '' }
 const validate = (f) => {
   const e = {}
   if (!f.name.trim()) e.name = 'Please enter your name'
-  if (!/^[+\d][\d\s-]{8,}$/.test(f.phone.trim())) e.phone = 'Enter a valid phone number'
+  if (!/^[0-9+\s-]{10,15}$/.test(f.phone.trim())) e.phone = 'Enter a valid phone number'
   if (f.email && !/^\S+@\S+\.\S+$/.test(f.email)) e.email = 'Enter a valid email'
   if (!f.message.trim()) e.message = 'Tell us a little about your requirement'
   return e
@@ -29,24 +29,30 @@ export default function EnquiryForm({ product, variant, defaultSubject = '', com
   })
   const [errors, setErrors] = useState({})
   const [sent, setSent] = useState(null)
+  const [sending, setSending] = useState(false)
+  const [failed, setFailed] = useState('')
 
   const set = (k) => (e) => {
     setForm((f) => ({ ...f, [k]: e.target.value }))
     if (errors[k]) setErrors((er) => ({ ...er, [k]: undefined }))
   }
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault()
     const errs = validate(form)
     setErrors(errs)
-    if (Object.keys(errs).length) return
+    if (Object.keys(errs).length || sending) return
     const enquiry = {
       ...form,
       source: product ? 'product' : 'contact',
       product: product ? { id: product.id, name: product.name, sku: product.sku, slug: product.slug } : null,
       variant: variant || '',
     }
-    addEnquiry(enquiry)
+    setSending(true)
+    setFailed('')
+    const res = await addEnquiry(enquiry) // goes to the admin panel (Enquiries)
+    setSending(false)
+    if (!res.ok) return setFailed(res.message)
     setSent(enquiry)
     onDone?.()
   }
@@ -104,7 +110,17 @@ export default function EnquiryForm({ product, variant, defaultSubject = '', com
         <Err msg={errors.message} />
       </label>
       <div className={compact ? '' : 'sm:col-span-2'}>
-        <Button type="submit" className="w-full sm:w-auto">Send enquiry</Button>
+        {failed && (
+          <p className="mb-4 text-sm text-rose-700" role="alert">
+            {failed}{' '}
+            <a href={whatsappLink(`${form.subject}
+
+${form.message}
+
+— ${form.name}, ${form.phone}`)} target="_blank" rel="noreferrer" className="underline">Send it on WhatsApp instead</a>
+          </p>
+        )}
+        <Button type="submit" className="w-full sm:w-auto" disabled={sending}>{sending ? 'Sending...' : 'Send enquiry'}</Button>
       </div>
     </form>
   )

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Button from './Button'
 import { Close } from './Icons'
-import { socials } from '../data/site'
+import { heroSlides, socials } from '../data/site'
 
 const DURATION = 6000
 
@@ -16,11 +16,8 @@ const youtube = socials.find((s) => s.label === 'YouTube')?.href
  * - `shift`: on desktop the photo is widened and anchored left so a centred subject moves right of the text.
  * - `optional`: skipped automatically if the file is missing (handy for photos you add later).
  */
-const allSlides = [
-  { img: '/images/hero/hero-marble-bath.jpg', alt: 'Freestanding bathtub in a white and gold-veined marble bathroom', pos: '50% 70%', fade: 'soft', shift: true },
-  { img: '/images/hero/hero-marble-bathroom.jpg', alt: 'Bright marble bathroom with freestanding tub, wall-hung basin and sanitary ware', pos: '50% 60%', fade: 'soft', shift: true },
-  { img: '/images/hero/hero-marble-suite.jpg', alt: 'Oval freestanding bathtub with hand shower in a marble suite', pos: '50% 70%', fade: 'soft', shift: true },
-]
+// The photos come from the admin panel (Main website: home > hero), see src/data/site.js
+const allSlides = heroSlides.map((s) => ({ fade: 'soft', shift: true, pos: '50% 60%', ...s }))
 
 const Play = ({ className = 'size-4' }) => (
   <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden>

@@ -8,7 +8,7 @@ export default function BrandMarquee() {
       <div className="container-luxe mt-10 grid grid-cols-3 gap-3 sm:grid-cols-5 lg:grid-cols-7">
         {partners.map((p) => (
           <div key={p.name} className="grid h-20 place-items-center rounded-xl bg-white px-4 ring-1 ring-black/5">
-            <img src={`/images/partner/${p.logo}`} alt={p.name} loading="lazy" className="max-h-10 w-auto object-contain" />
+            <img src={p.logo} alt={p.name} loading="lazy" className="max-h-10 w-auto object-contain" />
           </div>
         ))}
       </div>

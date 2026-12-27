@@ -71,7 +71,11 @@ export default function Products() {
       return dir * (pa - pb)
     }
     const sorters = {
-      latest: (a, b) => new Date(b.createdAt) - new Date(a.createdAt),
+      // Newest first; ERP products added the same day show in-stock and best-selling ones first
+      latest: (a, b) =>
+        new Date(b.createdAt) - new Date(a.createdAt) ||
+        (b.status === 'in-stock') - (a.status === 'in-stock') ||
+        (b.sold || 0) - (a.sold || 0),
       'name-asc': (a, b) => a.name.localeCompare(b.name),
       'name-desc': (a, b) => b.name.localeCompare(a.name),
       'price-asc': byPrice(1),

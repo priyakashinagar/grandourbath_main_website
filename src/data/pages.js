@@ -1,3 +1,4 @@
+// Built-in FAQ and legal pages; replaced at start-up by the admin's "Main website: FAQ & legal" block (src/data/remote.js).
 // FAQ and legal copy are starter drafts — have the business (and, for legal pages, a lawyer) review them before launch.
 
 export const faqs = [
@@ -103,4 +104,10 @@ export const legal = {
       },
     ],
   },
+}
+
+// Applies the admin's "Main website: FAQ & legal" block; anything missing keeps the built-in text
+export function setPagesContent(p) {
+  if (Array.isArray(p?.faqs) && p.faqs.length) faqs.splice(0, faqs.length, ...p.faqs)
+  if (p?.legal && typeof p.legal === 'object') Object.assign(legal, p.legal)
 }

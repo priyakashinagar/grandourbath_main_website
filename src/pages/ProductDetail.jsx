@@ -184,6 +184,11 @@ export default function ProductDetail() {
                   Send enquiry
                 </Button>
               </div>
+              {product.shopUrl && (
+                <Button href={product.shopUrl} target="_blank" rel="noreferrer" variant="gold" className="mt-3 w-full">
+                  {product.status === 'in-stock' ? 'Buy online on our store' : 'View on our online store'}
+                </Button>
+              )}
               <a href={contact.phoneHref} className="mt-5 inline-flex items-center gap-2 text-sm text-muted hover:text-gold">
                 <Phone className="size-4" /> Prefer to talk? Call {contact.phones[0]}
               </a>

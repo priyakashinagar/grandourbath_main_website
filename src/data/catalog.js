@@ -63,21 +63,37 @@ export function toSections(blocks) {
   return sections
 }
 
-export const categories = raw
-  .map((c) => ({
-    ...c,
-    ...categoryMeta[c.slug],
-    intro: cleanBlocks(c.intro),
-    brands: c.brands.map((b) => ({
-      ...b,
-      category: c.slug,
-      image: b.image ? `/images/brands/${b.image}` : null,
-      logo: b.logo || extraLogos[b.slug] ? `/images/logos/${b.logo || extraLogos[b.slug]}` : null,
-      brochure: brochures[b.slug] || null,
-      blocks: cleanBlocks(b.blocks),
-    })),
-  }))
-  .sort((a, b) => a.order - b.order)
+// A file name inside public/images/<dir>, or a full path / URL (the admin panel's content uses those)
+const asset = (dir, f) => (!f ? null : /^(https?:)?\/\/|^\//.test(f) ? f : `/images/${dir}/${f}`)
+
+const build = (list) =>
+  list
+    .map((c) => {
+      const meta = categoryMeta[c.slug] || {}
+      return {
+        ...c,
+        order: c.order ?? meta.order ?? 99,
+        image: c.image || meta.image,
+        tagline: c.tagline || meta.tagline || '',
+        intro: cleanBlocks(c.intro || []),
+        brands: (c.brands || []).map((b) => ({
+          ...b,
+          category: c.slug,
+          image: asset('brands', b.image),
+          logo: asset('logos', b.logo || extraLogos[b.slug]),
+          brochure: b.brochure || brochures[b.slug] || null,
+          blocks: cleanBlocks(b.blocks || []),
+        })),
+      }
+    })
+    .sort((a, b) => a.order - b.order)
+
+// Built-in categories; replaced at start-up by the admin's "Main website: categories & brands" block (src/data/remote.js)
+export const categories = build(raw)
+
+export function setCatalog(list) {
+  if (Array.isArray(list) && list.length) categories.splice(0, categories.length, ...build(list))
+}
 
 export const getCategory = (slug) => categories.find((c) => c.slug === slug)
 

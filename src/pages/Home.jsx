@@ -7,7 +7,7 @@ import CountUp from '../components/CountUp'
 import HeroSlider from '../components/HeroSlider'
 import { FeatureBar, ProductTiles } from '../components/HomeBlocks'
 import { ArrowRight, WhatsApp } from '../components/Icons'
-import { contact, gallery, partners, testimonials, whatsappLink } from '../data/site'
+import { contact, gallery, partners, stats, testimonials, whatsappLink } from '../data/site'
 import { useStore } from '../store/StoreContext'
 
 const goldText = 'bg-gradient-to-r from-[#a87a2e] via-[#c9973f] to-[#8f6a38] bg-clip-text text-transparent'
@@ -34,12 +34,6 @@ const reasons = [
   ['Real rooms in our showroom', 'See and touch every finish before you decide.'],
   ['Installation support', 'Our trained team helps fit everything correctly.'],
   ['After-sales service', 'Spare parts, warranty help and service later on.'],
-]
-const numbers = [
-  ['2005', 'Serving since'],
-  ['13+', 'International brands'],
-  ['6', 'Product categories'],
-  ['7', 'Days a week open'],
 ]
 
 function About() {
@@ -80,7 +74,7 @@ function About() {
 
       <div className="container-luxe mt-14">
         <div className="grid grid-cols-2 overflow-hidden rounded-3xl bg-white ring-1 ring-black/5 lg:grid-cols-4">
-          {numbers.map(([v, l], i) => (
+          {stats.map(({ value: v, label: l }, i) => (
             <div key={l} className={`px-4 py-7 text-center ${i % 2 ? '' : 'border-r'} border-ink/8 lg:border-r ${i === 3 ? 'lg:border-r-0' : ''} ${i < 2 ? 'border-b lg:border-b-0' : ''}`}>
               <p className={`font-display text-4xl font-bold sm:text-5xl ${goldText}`}><CountUp value={v} /></p>
               <p className="mt-1 text-sm text-muted">{l}</p>
@@ -186,7 +180,7 @@ function Brands() {
         <div className="mt-10 grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-7">
           {partners.map((p) => (
             <div key={p.name} className="grid h-20 place-items-center rounded-2xl bg-ivory px-4 transition-transform duration-300 hover:-translate-y-1">
-              <img src={`/images/partner/${p.logo}`} alt={p.name} loading="lazy" className="max-h-10 w-auto object-contain" />
+              <img src={p.logo} alt={p.name} loading="lazy" className="max-h-10 w-auto object-contain" />
             </div>
           ))}
         </div>

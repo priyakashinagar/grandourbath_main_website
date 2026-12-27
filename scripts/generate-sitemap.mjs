@@ -1,6 +1,16 @@
 // Writes public/sitemap.xml and public/robots.txt from the site data. Runs before every build.
 import { readFileSync, writeFileSync } from 'node:fs'
-import { seedProducts } from '../src/data/seedProducts.js'
+
+// Product pages come from the ERP catalogue on the backend; if it cannot be reached the sitemap lists the other pages only
+const API = `${(process.env.VITE_API_URL || 'https://eshop.grandeurbath.com').replace(/\/$/, '')}/api`
+let productSlugs = []
+try {
+  const res = await fetch(`${API}/products`, { signal: AbortSignal.timeout(20000) })
+  const { products = [] } = await res.json()
+  productSlugs = products.filter((p) => p.images?.length).map((p) => encodeURIComponent(p.id)) // the site shows products with a photo
+} catch (e) {
+  console.warn(`sitemap: products not reachable (${e.message}), product pages left out`)
+}
 
 const site = readFileSync(new URL('../src/data/site.js', import.meta.url), 'utf8')
 const SITE_URL = site.match(/SITE_URL = '([^']+)'/)[1]
@@ -22,7 +32,7 @@ const urls = [
     [`/collections/${c.slug}`, '0.7', 'monthly'],
     ...c.brands.map((b) => [`/collections/${c.slug}/${b.slug}`, '0.6', 'monthly']),
   ]),
-  ...seedProducts.filter((p) => p.visibility === 'active').map((p) => [`/products/${p.slug}`, '0.8', 'weekly']),
+  ...productSlugs.map((slug) => [`/products/${slug}`, '0.8', 'weekly']),
 ]
 
 const xml = `<?xml version="1.0" encoding="UTF-8"?>
